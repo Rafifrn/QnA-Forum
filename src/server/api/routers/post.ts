@@ -7,35 +7,145 @@ import {
 } from "~/server/api/trpc";
 
 export const postRouter = createTRPCRouter({
-  hello: publicProcedure
-    .input(z.object({ text: z.string() }))
-    .query(({ input }) => {
-      return {
-        greeting: `Hello ${input.text}`,
-      };
-    }),
-
-  create: protectedProcedure
-    .input(z.object({ name: z.string().min(1) }))
+  createPost: protectedProcedure
+    .input(
+      z.object({
+        title: z.string(),
+        description: z.string(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
-      return ctx.db.post.create({
+      const { db, session } = ctx;
+
+      const newPost = await db.post.create({
         data: {
-          name: input.name,
-          createdBy: { connect: { id: ctx.session.user.id } },
+          title: input.title,
+          description: input.description,
+
+          userId: session.user.id,
         },
       });
+
+      return newPost;
     }),
 
-  getLatest: protectedProcedure.query(async ({ ctx }) => {
-    const post = await ctx.db.post.findFirst({
-      orderBy: { createdAt: "desc" },
-      where: { createdBy: { id: ctx.session.user.id } },
+  getAllPost: publicProcedure.query(async ({ ctx }) => {
+    const { db } = ctx;
+
+    const posts = await db.post.findMany({
+      select: {
+        id: true,
+        description: true,
+        title: true,
+        author: {
+          select: {
+            username: true,
+            image: true,
+          },
+        },
+        createdAt: true,
+      },
     });
 
-    return post ?? null;
+    return posts;
   }),
 
-  getSecretMessage: protectedProcedure.query(() => {
-    return "you can now see this secret message!";
-  }),
+  getPostById: publicProcedure
+    .input(
+      z.object({
+        postId: z.string(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const { db } = ctx;
+      const { postId } = input;
+
+      const postDetail = await db.post.findUnique({
+        where: {
+          id: postId,
+        },
+        select: {
+          title: true,
+          description: true,
+          createdAt: true,
+          answeredAt: true,
+          author: {
+            select: {
+              username: true,
+              image: true,
+            },
+          },
+        },
+      });
+
+      return postDetail;
+    }),
+
+  getPostsPaginated: publicProcedure
+    .input(
+      z.object({
+        limit: z.number().min(1).max(50).default(2),
+        cursor: z.string().optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const { db } = ctx;
+
+      // cursor = postid
+      const { cursor, limit } = input;
+
+      // limit = 2
+      // take = 3
+      const posts = await db.post.findMany({
+        take: limit + 1,
+        cursor: cursor ? { id: cursor } : undefined,
+        orderBy: {
+          createdAt: "desc",
+        },
+        select: {
+          id: true,
+          description: true,
+          title: true,
+          createdAt: true,
+          answeredAt: true,
+          author: {
+            select: {
+              username: true,
+              image: true,
+            },
+          },
+        },
+      });
+
+      // kirim data ke front end
+      let nextCursor: string | undefined = undefined;
+      if (posts.length > limit) {
+        const nextItem = posts.pop();
+        nextCursor = nextItem?.id;
+      }
+
+      return { posts, nextCursor };
+    }),
+
+  maskAsAnswered: protectedProcedure
+    .input(
+      z.object({
+        postId: z.string(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { db, session } = ctx;
+
+      const updatedPost = await db.post.update({
+        where: {
+          id: input.postId,
+          userId: session.user.id,
+        },
+        data: {
+          answeredAt: new Date(),
+        },
+      });
+
+      return updatedPost;
+    }),
 });

@@ -16,15 +16,34 @@ datasource db {
 }
 
 model Post {
-  id        Int      @id @default(autoincrement())
-  name      String
+  id String @id @default(cuid())
+
+  title       String
+  description String
+  answeredAt  DateTime?
+
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updateAt  DateTime @updatedAt
 
-  createdBy   User   @relation(fields: [createdById], references: [id])
-  createdById String
+  author User   @relation(fields: [userId], references: [id])
+  userId String
 
-  @@index([name])
+  answers Answer[]
+}
+
+model Answer {
+  id String @id @default(cuid())
+
+  body String
+
+  createdAt DateTime @default(now())
+  updateAt  DateTime @updatedAt
+
+  author User   @relation(fields: [userId], references: [id])
+  userId String
+
+  question Post   @relation(fields: [postId], references: [id])
+  postId   String
 }
 
 // Necessary for Next auth
@@ -65,6 +84,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   posts         Post[]
+  answers       Answer[]
 }
 
 model VerificationToken {

@@ -5,6 +5,7 @@ import { Geist } from "next/font/google";
 
 import { TRPCReactProvider } from "~/trpc/react";
 import { Navbar } from "~/components/shared/navbar";
+import { SessionProvider } from "next-auth/react";
 
 export const metadata: Metadata = {
   title: "Create T3 App",
@@ -23,10 +24,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geist.variable}`}>
       <body>
-        <TRPCReactProvider>
-          <Navbar />
-          {children}
-        </TRPCReactProvider>
+        <SessionProvider>
+          <TRPCReactProvider>
+            <Navbar />
+            <main className="container mx-auto max-w-4xl py-8">{children}</main>
+          </TRPCReactProvider>
+        </SessionProvider>
       </body>
     </html>
   );

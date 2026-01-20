@@ -123,10 +123,21 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
 
 exports.Prisma.PostScalarFieldEnum = {
   id: 'id',
-  name: 'name',
+  title: 'title',
+  description: 'description',
+  answeredAt: 'answeredAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  createdById: 'createdById'
+  updateAt: 'updateAt',
+  userId: 'userId'
+};
+
+exports.Prisma.AnswerScalarFieldEnum = {
+  id: 'id',
+  body: 'body',
+  createdAt: 'createdAt',
+  updateAt: 'updateAt',
+  userId: 'userId',
+  postId: 'postId'
 };
 
 exports.Prisma.AccountScalarFieldEnum = {
@@ -185,6 +196,7 @@ exports.Prisma.NullsOrder = {
 
 exports.Prisma.ModelName = {
   Post: 'Post',
+  Answer: 'Answer',
   Account: 'Account',
   Session: 'Session',
   User: 'User',
