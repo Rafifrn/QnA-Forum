@@ -71,7 +71,7 @@ export const CreateAnswerCard = (props: CreateAnswerCardProps) => {
   return (
     <div className="space-y-3">
       <h3 className="text-xl font-semibold">
-        {getAnswersQuery.data?.length ?? "0"} Answers
+        {getAnswersQuery.data?.length ?? 0} Answers
       </h3>
 
       <Form {...form}>
