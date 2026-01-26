@@ -2,6 +2,7 @@ import "~/styles/globals.css";
 
 import { type Metadata } from "next";
 import { Geist } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { TRPCReactProvider } from "~/trpc/react";
 import { Navbar } from "~/components/shared/navbar";
@@ -30,6 +31,7 @@ export default function RootLayout({
             <main className="container mx-auto max-w-4xl py-8">{children}</main>
           </TRPCReactProvider>
         </SessionProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
